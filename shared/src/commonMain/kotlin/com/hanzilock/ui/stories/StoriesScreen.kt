@@ -63,10 +63,12 @@ import com.hanzilock.AppCore
 import com.hanzilock.platform.LocalAppCore
 import com.hanzilock.platform.LocalPlatformUi
 import com.hanzilock.quiz.SentenceTiles
+import com.hanzilock.stories.STORY_LEVELS
 import com.hanzilock.stories.StoryLength
 import com.hanzilock.stories.StorySummary
 import com.hanzilock.stories.StoryText
 import com.hanzilock.stories.WebStories
+import com.hanzilock.stories.hskLabel
 import com.hanzilock.ui.common.AppIcons
 import com.hanzilock.ui.common.SectionTitle
 import com.hanzilock.ui.main.Navigator
@@ -93,8 +95,8 @@ fun StoriesScreen(nav: Navigator, snackbar: SnackbarHostState) {
     }
     val settingsVersion by app.settings.changes.collectAsStateWithLifecycle()
     // Follows the setting, so a level picked here or in the write dialog (or on your other device) shows at once.
-    val defaultLevel by produceState(app.settings.storyLevel.takeIf { it in 1..6 } ?: 1, settingsVersion) {
-        value = app.settings.storyLevel.takeIf { it in 1..6 } ?: withContext(Dispatchers.IO) { highestHskLevel(app) }
+    val defaultLevel by produceState(app.settings.storyLevel.takeIf { it in STORY_LEVELS } ?: 1, settingsVersion) {
+        value = app.settings.storyLevel.takeIf { it in STORY_LEVELS } ?: withContext(Dispatchers.IO) { highestHskLevel(app) }
     }
     val topics = remember(settingsVersion) { app.settings.storyTopics }
     var writing by remember { mutableStateOf(false) }
@@ -278,7 +280,7 @@ private fun NarrowReadingCard(
             if (topics.isNotEmpty()) {
                 Text("Level", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    (1..6).forEach { n -> FilterChip(selected = level == n, onClick = { onLevel(n) }, label = { Text("HSK $n") }) }
+                    STORY_LEVELS.forEach { n -> FilterChip(selected = level == n, onClick = { onLevel(n) }, label = { Text(hskLabel(n)) }) }
                 }
                 Text(
                     "Medium length · press and hold a topic to remove it",
@@ -386,7 +388,7 @@ private fun WriteStoryDialog(initialLevel: Int, onDismiss: () -> Unit, onWrite: 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Level", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    (1..6).forEach { n -> FilterChip(selected = level == n, onClick = { level = n }, label = { Text("HSK $n") }) }
+                    STORY_LEVELS.forEach { n -> FilterChip(selected = level == n, onClick = { level = n }, label = { Text(hskLabel(n)) }) }
                 }
                 Text("Length", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

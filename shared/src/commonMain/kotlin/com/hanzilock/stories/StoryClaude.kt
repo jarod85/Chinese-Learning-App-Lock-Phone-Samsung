@@ -49,7 +49,7 @@ private data class Translations(val translations: List<String> = emptyList())
 private data class Questions(val questions: List<StoryQuestion> = emptyList())
 
 /** Roughly how many characters a medium-length story has at each HSK level. */
-private val STORY_CHARS = mapOf(1 to 150, 2 to 250, 3 to 400, 4 to 550, 5 to 750, 6 to 950)
+private val STORY_CHARS = mapOf(1 to 150, 2 to 250, 3 to 400, 4 to 550, 5 to 750, 6 to 950, 7 to 1200)
 
 /** Picked at random when you don't give a topic, so the stories don't all sound alike. */
 private val GENRES = listOf(
@@ -138,12 +138,12 @@ fun ClaudeGrader.writeStory(
     }
     val text = ask(
         system = """
-            You write graded reading ${if (nonfiction) "texts" else "stories"} in simplified Chinese for a learner at HSK $level.
-            Vocabulary: mostly words from HSK 1 to HSK $level, with at most a handful of harder words, only where the ${if (nonfiction) "text" else "story"} needs them. Grammar and sentence length must suit HSK $level${if (level <= 2) " - keep sentences short and simple" else ""}.
+            You write graded reading ${if (nonfiction) "texts" else "stories"} in simplified Chinese for a learner at ${hskLabel(level)}.
+            Vocabulary: mostly words from HSK 1 to ${hskLabel(level)}, with at most a handful of harder words, only where the ${if (nonfiction) "text" else "story"} needs them. Grammar and sentence length must suit ${hskLabel(level)}${if (level <= 2) " - keep sentences short and simple" else ""}.
             $brief
             Split every paragraph into its sentences. text: the sentence in simplified Chinese with a space between words, punctuation included (for example "我 每天 学习 汉语 。"); en: a natural English translation of that sentence.
             title: a short Chinese title in simplified Chinese, without spaces; title_en: the title in English.
-            ${questionRules("HSK $level", comprehension)}
+            ${questionRules(hskLabel(level), comprehension)}
         """.trimIndent(),
         user = "Topic: $subject" + if (avoidTitles.isEmpty()) "" else "\nDon't reuse these titles: ${avoidTitles.joinToString("、")}",
         properties = linkedMapOf(

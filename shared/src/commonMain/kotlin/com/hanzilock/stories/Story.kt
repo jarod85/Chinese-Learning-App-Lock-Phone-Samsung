@@ -15,6 +15,12 @@ data class StoryChunk(
     val tokens: List<String> get() = StoryText.tokens(text)
 }
 
+/** Levels Claude writes stories at; 7 stands for HSK 3.0's advanced band, HSK 7-9. */
+val STORY_LEVELS = 1..7
+
+/** "HSK 3", or "HSK 7-9" for level 7. */
+fun hskLabel(level: Int): String = if (level >= 7) "HSK 7-9" else "HSK $level"
+
 /** A comprehension question asked after the last page. */
 @Serializable
 data class StoryQuestion(val question: String, val pinyin: String = "", val english: String = "")

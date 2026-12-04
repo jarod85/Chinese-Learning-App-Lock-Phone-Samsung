@@ -47,7 +47,7 @@ class StoryImporter(
                 titleEn = w.titleEn.trim(),
                 source = if (nonfiction) "$SOURCE_CLAUDE · ${topic.trim()}" else SOURCE_CLAUDE,
                 url = null,
-                level = "HSK $level",
+                level = hskLabel(level),
                 body = StoryBody(chunks).withQuestions(comprehension, w.questions.filter { it.question.isNotBlank() }.take(3)),
             ),
         )
